@@ -8,6 +8,7 @@ import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { fetchAllProduct } from "../store/slices/productSlice";
 import { toggleAIModal } from "../store/slices/popupSlice";
+import { formatPKR } from "../lib/currency";
 
 const Products = () => {
   const { products, totalProducts } = useSelector((state) => state.product);
@@ -90,8 +91,8 @@ const Products = () => {
                       className="w-full"
                     />
                     <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>${priceRange[0]}</span>
-                      <span>${priceRange[1]}</span>
+                      <span>{formatPKR(priceRange[0])}</span>
+                      <span>{formatPKR(priceRange[1])}</span>
                     </div>
                   </div>
                 </div>
@@ -193,7 +194,7 @@ const Products = () => {
                           }`}
                         >
                           {status === "in-stock"
-                            ? "In stcok"
+                            ? "In Stock"
                             : status === "limited"
                               ? "Limited Stock"
                               : "Out of stock"}

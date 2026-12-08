@@ -2,6 +2,7 @@ import { Plus, Minus, Trash2, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { removeCart, UpdateQuantity } from "../store/slices/cartSlice";
+import { formatPKR, cartTotals } from "../lib/currency";
 
 const Cart = () => {
   const dispatch = useDispatch();
@@ -23,6 +24,7 @@ const Cart = () => {
       0,
     );
   }
+  const { tax, shipping, total: grandTotal } = cartTotals(total);
   let cardtItemsCart = 0;
   if (cart) {
     cardtItemsCart = cart.reduce((total, item) => total + item.quantity, 0);
@@ -94,7 +96,7 @@ const Cart = () => {
                         </p>
                         <div className="flex items-center space-x-2">
                           <span className="text-xl font-bold text-primary">
-                            ${item.product.price}
+                            {formatPKR(item.product.price)}
                           </span>
                         </div>
                       </div>
@@ -130,7 +132,7 @@ const Cart = () => {
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-bold text-foreground">
-                          ${(item.product.price * item.quantity).toFixed(2)}
+                          {formatPKR(item.product.price * item.quantity)}
                         </p>
                       </div>
                     </div>
@@ -142,31 +144,31 @@ const Cart = () => {
             <div className="lg:col-span-1">
               <div className="glass-panel sticky top-24">
                 <h2 className="text-xl font-semibold text-foreground mb-6">
-                  Order Summery
+                  Order Summary
                 </h2>
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">
-                      SubTotal ({cardtItemsCart} itme)
+                      Subtotal ({cardtItemsCart} items)
                     </span>
-                    <span className="font-semibold">${total.toFixed(2)}</span>
+                    <span className="font-semibold">{formatPKR(total)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping</span>
                     <span className="font-semibold text-green-500">
-                      {total <= 50 ? "free" : "$2"}
+                      {shipping === 0 ? "Free" : formatPKR(shipping)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Tax</span>
+                    <span className="text-muted-foreground">Tax (18%)</span>
                     <span className="font-semibold text-green-500">
-                      ${(total * 0.18).toFixed(2)}
+                      {formatPKR(tax)}
                     </span>
                   </div>
                   <div className="border-t border-[hsla(var(--glass-border))] pt-4">
                     <div className="flex justify-between">
                       <span className="text-lg font-semibold">Total</span>
-                      <span>{(total + total * 0.18).toFixed(2)}</span>
+                      <span className="text-lg font-bold text-primary">{formatPKR(grandTotal)}</span>
                     </div>
                   </div>
                 </div>

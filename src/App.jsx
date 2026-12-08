@@ -143,6 +143,12 @@ import { GetUser } from "./store/slices/authSlice";
 import { fetchAllProduct } from "./store/slices/productSlice";
 import VendorApprovedPopup from "./components/VendorApprovedPopup";
 import AuthRefresher from "./components/AuthRefresher";
+import Stores from "./pages/Stores";
+import VendorStore from "./pages/VendorStore";
+import UserOnlyRoute from "./Vendors/Component/UserOnlyRoute";
+import VendorBilling from "./Vendors/Pages/VendorBilling";
+import VendorAnalytics from "./Vendors/Pages/VendorAnalytics";
+import PlanGate from "./Vendors/Component/PlanGate";
 
 const App = () => {
   const dispatch = useDispatch();
@@ -186,7 +192,14 @@ const App = () => {
             <VendorApprovedPopup/>
 
             <Routes>
-              <Route path="/" element={<Index />} />
+              <Route
+                path="/"
+                element={
+                  <UserOnlyRoute>
+                    <Index />
+                  </UserOnlyRoute>
+                }
+              />
               <Route path="/password/reset/:token" element={<Index />} />
               <Route path="/products" element={<Products />} />
               <Route path="/product/:id" element={<ProductDetail />} />
@@ -196,6 +209,8 @@ const App = () => {
               <Route path="/about" element={<About />} />
               <Route path="/faq" element={<FAQ />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/stores" element={<Stores />} />
+              <Route path="/store/:vendorId" element={<VendorStore />} />
               <Route
                 path="/vendor/dashboard"
                 element={
@@ -204,11 +219,34 @@ const App = () => {
                   </VendorRoute>
                 }
               />
+              <Route
+                path="/vendor/analytics"
+                element={
+                  <VendorRoute>
+                    <VendorAnalytics />
+                  </VendorRoute>
+                }
+              />
+              <Route
+                path="/vendor/billing"
+                element={
+                  <VendorRoute>
+                    <VendorBilling />
+                  </VendorRoute>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
 
             <Footer />
-            <ChatWidget />
+            {/* Vendors: AI chat only on Growth / Pro. Users & guests: always. */}
+            {authUser?.role === "Vendor" ? (
+              <PlanGate feature="aiAssistant" fallback={null}>
+                <ChatWidget />
+              </PlanGate>
+            ) : (
+              <ChatWidget />
+            )}
           </div>
           <ToastContainer />
         </BrowserRouter>

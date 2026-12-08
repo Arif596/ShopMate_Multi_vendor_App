@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { Check, Percent } from "lucide-react";
 
 const plans = [
@@ -9,6 +10,7 @@ const plans = [
     period: "",
     commission: "5%",
     features: ["Up to 10 products", "Basic vendor dashboard"],
+    id: "starter",
     cta: "Start for free",
     highlight: false,
   },
@@ -19,6 +21,7 @@ const plans = [
     period: "/month",
     commission: "3%",
     features: ["Up to 200 products", "AI product descriptions", "Order analytics"],
+    id: "growth",
     cta: "Choose Growth",
     highlight: true,
   },
@@ -29,12 +32,35 @@ const plans = [
     period: "/month",
     commission: "1%",
     features: ["Unlimited products", "AI descriptions and insights", "Priority support"],
+    id: "pro",
     cta: "Choose Pro",
     highlight: false,
   },
 ];
 
-const PricingSection = () => (
+const PricingSection = () => {
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth?.authUser);
+  const isVendor = user?.role === "Vendor";
+
+  /*
+    Vendor  -> Starter: dashboard, Growth/Pro: billing page (Stripe checkout)
+    Others  -> the "Become a vendor" section on the home page
+               (give that section id="become-vendor")
+  */
+  const choose = (plan) => {
+    if (isVendor) {
+      navigate(plan.id === "starter" ? "/vendor/dashboard" : "/vendor/billing");
+      return;
+    }
+    const target = document.getElementById("become-vendor");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#become-vendor");
+  };
+
+  const ctaLabel = (p) => (isVendor ? (p.id === "starter" ? "Go to dashboard" : `Upgrade to ${p.name}`) : p.cta);
+
+  return (
   <section className="py-16" id="pricing" aria-labelledby="pricing-heading">
     <div className="text-center max-w-2xl mx-auto mb-14">
       <h2
@@ -72,16 +98,17 @@ const PricingSection = () => (
             {p.period && <span className="text-muted-foreground">{p.period}</span>}
           </p>
 
-          <Link
-            to="/vendor/register"
+          <button
+            type="button"
+            onClick={() => choose(p)}
             className={`text-center px-6 py-3.5 rounded-xl font-semibold animate-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               p.highlight
                 ? "gradient-primary text-primary-foreground hover:glow-on-hover"
                 : "bg-secondary text-foreground border border-border hover:border-primary/60"
             }`}
           >
-            {p.cta}
-          </Link>
+            {ctaLabel(p)}
+          </button>
 
           <div className="flex items-center justify-between gap-3 bg-secondary rounded-xl px-4 py-3 mt-6">
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -112,6 +139,7 @@ const PricingSection = () => (
       .
     </p>
   </section>
-);
+  );
+};
 
 export default PricingSection;

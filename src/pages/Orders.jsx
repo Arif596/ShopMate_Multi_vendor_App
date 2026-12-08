@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { fetchMyOrders } from "../store/slices/orderSlice";
 import OrderModal from "../components/Modal/OrderModal";
+import { formatPKR } from "../lib/currency";
 
 const Orders = () => {
   const [modalState, setModalState] = useState({
@@ -60,7 +61,10 @@ const Orders = () => {
 
   const { authUser } = useSelector((state) => state.auth);
   const navigateTo = useNavigate();
-  if (!authUser) return navigateTo("/products");
+  useEffect(() => {
+    if (!authUser) navigateTo("/products");
+  }, [authUser, navigateTo]);
+  if (!authUser) return null;
   const openModal = (order, type) => {
     setModalState({
       isOpen: true,
@@ -138,7 +142,7 @@ const Orders = () => {
                           Orders:#{orders.id}
                         </h3>
                         <p className="text-muted-foreground">
-                          Placed on{""}
+                          Placed on{" "}
                           {new Date(orders.created_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -154,7 +158,7 @@ const Orders = () => {
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">Total</p>
                           <p className="text-xl font-bold text-primary">
-                            ${orders.total_price}
+                            {formatPKR(orders.total_price)}
                           </p>
                         </div>
                       </div>
@@ -182,7 +186,7 @@ const Orders = () => {
                             </div>
                             <div className="text-right">
                               <p className="font-semibold text-foreground">
-                                ${item.price}
+                                {formatPKR(item.price)}
                               </p>
                             </div>
                           </div>
@@ -239,7 +243,6 @@ const Orders = () => {
         order={modalState.order}
         type={modalState.type}
       />
-      ;
     </>
   );
 };

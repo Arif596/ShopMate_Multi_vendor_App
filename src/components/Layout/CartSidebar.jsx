@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { removeCart, UpdateQuantity } from "../../store/slices/cartSlice";
 import { toggleCart, toggleSidebar } from "../../store/slices/popupSlice";
+import { formatPKR } from "../../lib/currency";
 
 const CartSidebar = () => {
   const dispatch = useDispatch();
@@ -75,7 +76,7 @@ console.log("isCartOpen:", isCartOpen);
                               {item.product.name}
                             </h3>
                             <p className="text-primary font-semibold">
-                              ${item.product.price}
+                              {formatPKR(item.product.price)}
                             </p>
                             {/* Quantity Control */}
                             <div className="flex items-center gap-2 mt-1">
@@ -124,9 +125,9 @@ console.log("isCartOpen:", isCartOpen);
               {/* Total */}
               <div className="border-t border-[hsla(var(--glass-border))] pt-4">
                 <div className="flex justify-between items-start mb-4">
-                  <span className="text-lg font-semibold">Total:</span>
+                  <span className="text-lg font-semibold">Subtotal:</span>
                   <span className="text-xl font-bold text-primary">
-                    ${total.toFixed(2)}
+                    {formatPKR(total)}
                   </span>
                 </div>
                 <Link

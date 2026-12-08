@@ -3,6 +3,10 @@ import { ChevronLeft, ChevronRight, ShoppingCart, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addCart } from "../../store/slices/cartSlice";
+import SoldBy from "../Store/SoldBy";
+
+// API sends "ratings" (string from Postgres DECIMAL); fall back to "rating"
+const ratingOf = (p) => Number(p?.ratings ?? p?.rating ?? 0) || 0;
 
 const ProductSlider = ({ title, products = [] }) => {
   const scrollRef = useRef(null);
@@ -68,7 +72,7 @@ const ProductSlider = ({ title, products = [] }) => {
                   )}
 
                 {/* Top Rated badge */}
-                {product.rating >= 4.5 && (
+                {ratingOf(product) >= 4.5 && (
                   <span className="absolute top-2 right-2 bg-gradient-to-r from-yellow-400 to-rose-500 text-white text-xs px-2 py-1 rounded font-semibold">
                     Top Rated
                   </span>
@@ -80,9 +84,14 @@ const ProductSlider = ({ title, products = [] }) => {
                 <h3 className="font-semibold text-foreground line-clamp-1">
                   {product.name}
                 </h3>
+                <SoldBy
+                  vendorId={product.vendor_id}
+                  storeName={product.store_name}
+                  role={product.seller_role}
+                />
 
                 <p className="text-lg font-semibold mb-2  text-muted-foreground group-hover:text-primary transition-colors">
-                  Rs {product.price}
+                  Rs {Number(product.price || 0).toLocaleString("en-PK")}
                 </p>
 
                 {/* Rating */}
@@ -91,14 +100,14 @@ const ProductSlider = ({ title, products = [] }) => {
                     <Star
                       key={i}
                       className={`w-4 h-4 ${
-                        i < Math.round(product.rating)
+                        i < Math.round(ratingOf(product))
                           ? "fill-yellow-400"
                           : "fill-gray-300"
                       }`}
                     />
                   ))}
                   <span className="text-sm text-foreground ml-1">
-                    {product.rating?.toFixed(1) || "0.0"}
+                    {ratingOf(product).toFixed(1)}
                   </span>
                 </div>
                 {/* Availability */}

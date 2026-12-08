@@ -1,93 +1,112 @@
 import {
   X,
   Home,
-  // Package,
-  // Info,
-  // HelpCircle,
-  // ShoppingCart,
-  // List,
-  // Phone,
+  Package,
+  Info,
+  HelpCircle,
+  ShoppingCart,
+  List,
+  Phone,
   LayoutDashboard,
-  // PlusSquare,
-  // ClipboardList,
-  // User,
+  PlusSquare,
+  ClipboardList,
+  Store,
+  CreditCard,
+  BarChart3,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleSidebar } from "../../store/slices/popupSlice";
 
 // ================= USER MENU =================
-// Abhi sirf Home active hai. Baqi pages ready hon to uncomment karein
-// (aur upar lucide-react import mein unke icons bhi uncomment karein).
-const userMenu = (/* authUser */) =>
+const userMenu = (authUser) =>
   [
     { name: "Home", icon: Home, path: "/" },
-    // { name: "Products", icon: Package, path: "/products" },
-    // { name: "About", icon: Info, path: "/about" },
-    // { name: "FAQ", icon: HelpCircle, path: "/faq" },
-    // { name: "Contact", icon: Phone, path: "/contact" },
-    // { name: "Cart", icon: ShoppingCart, path: "/cart" },
-    // authUser && { name: "My Orders", icon: List, path: "/orders" },
+    { name: "Products", icon: Package, path: "/products" },
+    { name: "Stores", icon: Store, path: "/stores" },
+    { name: "About", icon: Info, path: "/about" },
+    { name: "FAQ", icon: HelpCircle, path: "/faq" },
+    { name: "Contact", icon: Phone, path: "/contact" },
+    { name: "Cart", icon: ShoppingCart, path: "/cart" },
+    authUser && { name: "My Orders", icon: List, path: "/orders" },
   ].filter(Boolean);
 
 // ================= VENDOR MENU =================
-// Abhi sirf Dashboard aur Store Home. Baqi pages/routes bane to uncomment karein.
-const vendorMenu = [
+const vendorMenu = (authUser) => [
   { name: "Dashboard", icon: LayoutDashboard, path: "/vendor/dashboard" },
-  // { name: "My Products", icon: Package, path: "/vendor/products" },
-  // { name: "Add Product", icon: PlusSquare, path: "/vendor/products/new" },
-  // { name: "Orders", icon: ClipboardList, path: "/vendor/orders" },
-  // { name: "Profile", icon: User, path: "/profile" },
-  { name: "Store Home", icon: Home, path: "/" },
+  { name: "My Products", icon: Package, path: "/vendor/dashboard#products" },
+  { name: "Add Product", icon: PlusSquare, path: "/vendor/dashboard?add=1" },
+  { name: "Orders", icon: ClipboardList, path: "/vendor/dashboard#orders" },
+  { name: "Analytics", icon: BarChart3, path: "/vendor/analytics" },
+  { name: "My Store", icon: Store, path: `/store/${authUser?.id}` },
+  { name: "Plan & Billing", icon: CreditCard, path: "/vendor/billing" },
 ];
 
 const Sidebar = () => {
   const { authUser } = useSelector((state) => state.auth);
   const { isSidebarOpen } = useSelector((state) => state.popup);
   const dispatch = useDispatch();
+  const { pathname, hash, search } = useLocation();
+  const here = pathname + search + hash;
 
   if (!isSidebarOpen) return null;
 
   const isVendor = authUser?.role === "Vendor";
-  const menuItems = isVendor ? vendorMenu : userMenu(authUser);
+  const menuItems = isVendor ? vendorMenu(authUser) : userMenu(authUser);
+  const close = () => dispatch(toggleSidebar());
 
   return (
     <>
       {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-        onClick={() => dispatch(toggleSidebar())}
-      />
+      <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" onClick={close} />
+
       {/* Sidebar */}
-      <div className="fixed left-0 top-0 h-full w-80 z-50 glass-panel animate-slide-in-left">
-        <div className="flex items-center justify-between p-6 border-b border-[hsla(var(---glass-border))]">
+      <aside className="glass-panel animate-slide-in-left fixed left-0 top-0 z-50 flex h-full w-80 flex-col">
+        <div className="flex items-center justify-between border-b border-[hsla(var(--glass-border))] p-6">
           <h2 className="text-xl font-semibold text-primary">
             {isVendor ? "Vendor Menu" : "Menu"}
           </h2>
           <button
-            onClick={() => dispatch(toggleSidebar())}
-            className="p-2 rounded-lg glass-card hover:glow-on-hover animate-smooth"
+            onClick={close}
+            aria-label="Close menu"
+            className="glass-card hover:glow-on-hover animate-smooth rounded-lg p-2"
           >
-            <X className="w-5 h-5 text-primary" />
+            <X className="h-5 w-5 text-primary" />
           </button>
         </div>
-        <nav className="p-6">
+
+        <nav className="flex-1 overflow-y-auto p-6">
           <ul className="space-y-2">
-            {menuItems.map((item) => (
-              <li key={item.name}>
-                <Link
-                  to={item.path}
-                  onClick={() => dispatch(toggleSidebar())}
-                  className="flex items-center space-x-3 p-3 rounded-lg glass-card hover:glow-on-hover animate-smooth text-foreground hover:text-primary group"
-                >
-                  <item.icon className="w-5 h-5 group-hover:text-primary" />
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              </li>
-            ))}
+            {menuItems.map((item) => {
+              const active =
+                item.path.includes("#") || item.path.includes("?")
+                  ? here === item.path
+                  : item.path === "/"
+                    ? pathname === "/"
+                    : pathname === item.path && !hash && !search;
+              return (
+                <li key={item.name}>
+                  <Link
+                    to={item.path}
+                    onClick={close}
+                    aria-current={active ? "page" : undefined}
+                    className={`glass-card hover:glow-on-hover animate-smooth group flex items-center space-x-3 rounded-lg p-3 ${
+                      active
+                        ? "border-l-4 border-primary text-primary"
+                        : "text-foreground hover:text-primary"
+                    }`}
+                  >
+                    <item.icon
+                      className={`h-5 w-5 ${active ? "text-primary" : "group-hover:text-primary"}`}
+                    />
+                    <span className="font-medium">{item.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
-      </div>
+      </aside>
     </>
   );
 };

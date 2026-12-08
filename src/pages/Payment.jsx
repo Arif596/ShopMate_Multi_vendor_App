@@ -7,15 +7,26 @@ import PaymentForm from "../components/PaymentForm";
 import { loadStripe } from "@stripe/stripe-js";
 import { PlaceOrders } from "../store/slices/orderSlice";
 
+// Publishable key MUST come from the same Stripe account as STRIPE_SECRET_KEY in the backend .env.
+// Put it in Client/.env as VITE_STRIPE_PUBLISHABLE_KEY=pk_test_... (restart `npm run dev` after).
+const STRIPE_PUBLISHABLE_KEY =
+  import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
+  "pk_test_51Sabx5Lh3G3mWSWEvqOn8YEtfTUZUs8uDxeaoMTRreRJII4ZWUHAVcNj8NlMDIffu9bH3c3WDo2527GZEcO9MElH00etcQIXIM";
+
+const formatRs = (n) =>
+  `Rs ${Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
+
 const Payment = () => {
   const { authUser } = useSelector((state) => state.auth);
   const navigateTo = useNavigate();
-  if (!authUser) return navigateTo("/product");
   const [stripePromise, setStripPromise] = useState(null);
+
   useEffect(() => {
-    loadStripe(
-      "pk_test_51Sabx5Lh3G3mWSWEvqOn8YEtfTUZUs8uDxeaoMTRreRJII4ZWUHAVcNj8NlMDIffu9bH3c3WDo2527GZEcO9MElH00etcQIXIM",
-    )
+    if (!authUser) navigateTo("/products");
+  }, [authUser, navigateTo]);
+
+  useEffect(() => {
+    loadStripe(STRIPE_PUBLISHABLE_KEY)
       .then((stripe) => setStripPromise(stripe))
       .catch((err) => console.log(err));
   }, []);
@@ -35,10 +46,10 @@ const Payment = () => {
     (sum, item) => sum + item.product.price * item.quantity,
     0,
   );
-  let totalWithTax = total + total * 0.18;
-  if (total > 50) {
-    totalWithTax += 2;
-  }
+  // same rules as the backend: 18% tax, Rs 2 shipping below Rs 50, rounded
+  const tax = total * 0.18;
+  const shipping = total >= 50 ? 0 : 2;
+  const grandTotal = Math.round(total + tax + shipping);
   const handlePlaceOrder = (e) => {
     e.preventDefault();
     const formData = new FormData();
@@ -52,6 +63,8 @@ const Payment = () => {
     formData.append("orderItem", JSON.stringify(cart));
     dispatch(PlaceOrders(formData));
   };
+  if (!authUser) return null;
+
   if (cart.length === 0) {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
@@ -267,7 +280,7 @@ const Payment = () => {
                     </div>
                   </div>
                   <button className="w-full py-3 gradient-primary text-primary-foreground rounded-lg hover:glow-on-hover animate-smooth font-semibold">
-                    Continu to Payment
+                    Continue to Payment
                   </button>
                 </form>
               ) : (
@@ -282,7 +295,7 @@ const Payment = () => {
             <div className="lg:col-span-1">
               <div className="glass-panel sticky top-24">
                 <h2 className="text-xl font-semibold text-foreground">
-                  Order Summery
+                  Order Summary
                 </h2>
                 <div className="space-y-4 mb-6">
                   {cart.map((item) => {
@@ -301,11 +314,11 @@ const Payment = () => {
                             {item.product.name}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Qty: {item.product.quantity}
+                            Qty: {item.quantity}
                           </p>
                         </div>
                         <p className="text-sm font-semibold">
-                          ${Number(item.product.price) * item.quantity}
+                          {formatRs(Number(item.product.price) * item.quantity)}
                         </p>
                       </div>
                     );
@@ -314,23 +327,21 @@ const Payment = () => {
                 <div className="space-y-2 border-t border-[hsla(var(--glass-border))] pt-4">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Sub Total</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>{formatRs(total)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping</span>
                     <span className="font-semibold text-green-500">
-                      {totalWithTax <= 50 ? "free" : "$2"}
+                      {shipping === 0 ? "Free" : formatRs(shipping)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Tax</span>
-                    <span>{(total * 0.18).toFixed(2)}</span>
+                    <span className="text-muted-foreground">Tax (18%)</span>
+                    <span>{formatRs(tax)}</span>
                   </div>
                   <div className="flex justify-between font-semibold text-lg pt-2 border-t">
                     <span>Total</span>
-                    <span className="text-primary">
-                      {(total * 0.18).toFixed(2)}
-                    </span>
+                    <span className="text-primary">{formatRs(grandTotal)}</span>
                   </div>
                 </div>
               </div>

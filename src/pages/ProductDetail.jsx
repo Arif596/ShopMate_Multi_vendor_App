@@ -18,6 +18,8 @@ import {
   FetchSingleProduct,
 } from "../store/slices/productSlice";
 import { toast } from "react-toastify";
+import { formatPKR } from "../lib/currency";
+import SoldBy from "../components/Store/SoldBy";
 import {
   AddWishList,
   fetchWishlist,
@@ -199,7 +201,7 @@ const ProductDetail = () => {
                 <div className="flex items-center space-x-1">
                   {[...Array(5)].map((_, i) => {
                     // Convert string to number: "0.00" → 0
-                    const ratingValue = parseFloat(product.ratings || 0);
+                    const ratingValue = parseFloat(product.ratings ?? product.rating ?? 0);
                     return (
                       <Star
                         key={i}
@@ -212,7 +214,7 @@ const ProductDetail = () => {
                     );
                   })}
                   <span className="text-foreground font-medium">
-                    {parseFloat(product.ratings || 0).toFixed(1)}
+                    {parseFloat(product.ratings ?? product.rating ?? 0).toFixed(1)}
                   </span>
                   <span className="text-muted-foreground">
                     ({productReviews?.length || 0}) reviews
@@ -221,13 +223,24 @@ const ProductDetail = () => {
                 {/* Price */}
                 <div className="flex items-center space-x-4 mb-6">
                   <span className="text-2xl font-bold text-primary">
-                    ${product.price}
+                    {formatPKR(product.price)}
                   </span>
                 </div>
+                {/* Sold by */}
+                {product.seller && (
+                  <div className="mb-6">
+                    <SoldBy
+                      vendorId={product.seller?.id}
+                      storeName={product.seller?.store_name}
+                      role={product.seller?.role}
+                      size="lg"
+                    />
+                  </div>
+                )}
                 {/* Category*/}
                 <div className="flex items-center space-x-6  mb-6">
                   <span className="text-muted-foreground">
-                    Cateory: {product.category}
+                    Category: {product.category}
                   </span>
                   <span
                     className={`text-xs px-2 py-1 rounded ${
